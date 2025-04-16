@@ -14,13 +14,20 @@ import {
 } from "@/utilities/formatDate";
 import { Button } from "container/Button";
 import ErrorScreen from "container/ErrorScreen";
-import GeneralSelect from "container/GeneralSelect";
 import { Input } from "container/Input";
 import Loader from "container/Loader";
 import Paginator from "container/Paginator";
 import Popup from "container/Popup";
 import { useAppSelector } from "container/ReduxActions";
 import { Segment } from "container/Segment";
+import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "container/Select";
 import {
 	Table,
 	TableBody,
@@ -212,12 +219,20 @@ const NotificationsList = () => {
 						variant="search"
 						onChange={handleInputSearch}
 					/>
-					<GeneralSelect
-						options={options}
-						placeholder={t("sortByService")}
-						onChange={setFilter}
-						value={filter}
-					/>
+					<Select value={filter} onValueChange={setFilter}>
+						<SelectTrigger>
+							<SelectValue placeholder={t("sortByService")} />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectGroup>
+								{options.map((option) => (
+									<SelectItem key={option.value} value={option.value}>
+										{option.label}
+									</SelectItem>
+								))}
+							</SelectGroup>
+						</SelectContent>
+					</Select>
 				</section>
 				<div className="flex items-center gap-2">
 					<Button
