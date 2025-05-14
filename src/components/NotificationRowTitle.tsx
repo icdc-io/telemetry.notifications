@@ -1,7 +1,7 @@
-import type { MockNotificationType } from "@/constants/initialData";
+import type { NotificationType } from "@/constants/initialData";
 
 type NotificationRowTitleType = {
-	notification: MockNotificationType;
+	notification: NotificationType;
 };
 
 enum NotificationStatus {
@@ -12,19 +12,19 @@ enum NotificationStatus {
 
 const NotificationRowTitle = ({ notification }: NotificationRowTitleType) => {
 	const statusColor =
-		notification.notificationStatus === NotificationStatus.ADD
+		notification.severity === NotificationStatus.ADD
 			? "color--green"
-			: notification.notificationStatus === NotificationStatus.DEL
+			: notification.severity === NotificationStatus.DEL
 				? "color--red"
 				: "color--orange";
 
 	return (
 		<div className="notification-row-title">
-			<div className={`w-[40px] ${statusColor} font-bold`}>
-				{notification.notificationStatus.toUpperCase()}
-			</div>
-			<div className={`color--primary ${notification.read ? "" : "font-bold"}`}>
-				{notification.title}
+			{/* <div className={`w-[40px] ${statusColor} font-bold`}>{notification.severity.toUpperCase()}</div> */}
+			<div
+				className={`color--primary ${notification.read_at ? "" : "font-bold"}`}
+			>
+				{notification.summary}
 			</div>
 		</div>
 	);

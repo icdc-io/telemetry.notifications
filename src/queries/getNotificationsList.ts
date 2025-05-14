@@ -8,7 +8,7 @@ export const getNotificationsList = (
 	options: Record<string, unknown>,
 ) =>
 	useFetchData({
-		endpoint: "http://localhost:8000/mock.json", //getFullPath(NOTIFICATIONS_URL),
+		endpoint: getFullPath(NOTIFICATIONS_URL),
 		params: queryParams,
 		...options,
 	});

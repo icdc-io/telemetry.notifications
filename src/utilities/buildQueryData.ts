@@ -4,8 +4,6 @@ type QueryParamsType = {
 	pageLimit: number;
 	pageOffset: number;
 	search: string;
-	// from: string;
-	// to: string;
 	sortBy: string | null;
 	sortOrder: SortDirection | null;
 };
@@ -13,8 +11,6 @@ type QueryParamsType = {
 export type QueryObjectType = {
 	"page[limit]"?: number;
 	"page[offset]"?: number;
-	// "filter[from]": string;
-	// "filter[to]": string;
 	"filter[search]"?: string;
 	sort?: string;
 };
@@ -23,8 +19,6 @@ export const buildQueryData = (params: QueryParamsType): QueryObjectType => {
 	const queryObject: QueryObjectType = {
 		"page[limit]": params.pageLimit,
 		"page[offset]": params.pageOffset,
-		// "filter[from]": params.from,
-		// "filter[to]": params.to,
 	};
 
 	if (params.search?.trim()) {

@@ -1,6 +1,5 @@
-export const formatDateToLocale = (timeUnixNano: string, lang: string) => {
-	const milliseconds = Number(timeUnixNano) / 1000000;
-	const date = new Date(milliseconds);
+export const formatDateToLocale = (dateString: string, lang: string) => {
+	const date = new Date(dateString);
 
 	const offsetHours = -date.getTimezoneOffset() / 60;
 	const offsetString = `UTC${offsetHours >= 0 ? "+" : ""}${offsetHours}`;
@@ -16,9 +15,8 @@ export const formatDateToLocale = (timeUnixNano: string, lang: string) => {
 	})} (${offsetString})`;
 };
 
-export const getDifferentHours = (timeUnixNano: string) => {
-	const milliseconds = Number(timeUnixNano) / 1000000;
-	const date = new Date(milliseconds);
+export const getDifferentHours = (dateString: string) => {
+	const date = new Date(dateString);
 	const now = new Date();
 	const diffMs = now.getTime() - date.getTime();
 	const diffMinutes = Math.floor(diffMs / (1000 * 60));
@@ -33,11 +31,11 @@ type TimeFormsType = {
 };
 
 export const formatDateToDateRange = (
-	timeUnixNano: string,
+	dateString: string,
 	t: (key: string) => string,
 	lang: string,
 ) => {
-	const { diffMinutes, diffHours } = getDifferentHours(timeUnixNano);
+	const { diffMinutes, diffHours } = getDifferentHours(dateString);
 
 	// Helper function for Russian pluralization
 	const getPluralForm = (number: number, forms: TimeFormsType) => {
@@ -75,7 +73,7 @@ export const formatDateToDateRange = (
 		return `${diffHours} ${getPluralForm(diffHours, hourForms)}`;
 	}
 
-	return formatDateToLocale(timeUnixNano, lang);
+	return formatDateToLocale(dateString, lang);
 };
 
 export const getFormattedDate = (date: Date | null, defaultValue: string) => {

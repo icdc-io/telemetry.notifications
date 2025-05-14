@@ -1,5 +1,4 @@
-export const getFullPath = (url: string) => `/api/event/v1${url}`;
+export const getFullPath = (url: string) => `/api/notification/v1${url}`;
 
 export const NOTIFICATIONS_URL = "/notifications";
-
-// export const eventUrl = (eventId: string) => `${NOTIFICATIONS_URL}/${eventId}`;
+export const notificationUrl = (id: number) => `${NOTIFICATIONS_URL}/${id}`;
