@@ -1,16 +1,13 @@
-import {
-	NOTIFICATIONS_URL,
-	getFullPath,
-	notificationUrl,
-} from "@/AppConstants";
+import { getFullPath, notificationUrl } from "@/AppConstants";
 import {
 	DEFAULT_PER_PAGE,
+	NotificationSeverity,
 	type NotificationType,
 	SortDirection,
 	notificationsListHeaders,
+	servicesOptions,
 } from "@/constants/initialData";
 import { getNotificationsList } from "@/queries/getNotificationsList";
-import { getReadNotification } from "@/queries/getReadNotification";
 import { buildQueryData } from "@/utilities/buildQueryData";
 import { debounce } from "@/utilities/debounce";
 import {
@@ -18,9 +15,9 @@ import {
 	formatDateToLocale,
 	getDifferentHours,
 } from "@/utilities/formatDate";
-import { useQueryClient } from "@tanstack/react-query";
-import { getAppId, useMutateData } from "container/Api";
+import { useMutateData } from "container/Api";
 import { Button } from "container/Button";
+import { Checkbox } from "container/Checkbox";
 import ErrorScreen from "container/ErrorScreen";
 import { Input } from "container/Input";
 import Loader from "container/Loader";
@@ -46,20 +43,28 @@ import {
 } from "container/Table";
 import { TitleWithCounter } from "container/TitleWithCounter";
 import type { RootState } from "container/compiled-types/src/redux/store";
-import { RefreshCw, SquareArrowOutUpRight, Trash2 } from "lucide-react";
+import {
+	CircleAlert,
+	CircleCheck,
+	CircleX,
+	Info,
+	RefreshCw,
+	SquareArrowOutUpRight,
+	Trash2,
+	TriangleAlert,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import NotificationRowTitle from "./NotificationRowTitle";
+import { useNavigate } from "react-router-dom";
 
 const NotificationsList = () => {
 	const { t, i18n } = useTranslation();
+	const navigate = useNavigate();
 
 	const user = useAppSelector((state: RootState) => state.host.user);
 
 	const vendorDomain = window.location.origin.split(".").slice(-2).join(".");
 	const HELP_LINK = `https://docs.${vendorDomain}/${i18n.language}/telemetry`;
-	const appId = getAppId(window.location.pathname);
-	const queryClient = useQueryClient();
 
 	const [search, setSearch] = useState("");
 
@@ -67,7 +72,12 @@ const NotificationsList = () => {
 	const [direction, setDirection] = useState<SortDirection | null>(null);
 	const [column, setColumn] = useState<string | null>(null);
 
-	const [filter, setFilter] = useState<string>("");
+	const [isSelectedAll, setIsSelectedAll] = useState<boolean>(false);
+	const [selectedNotifications, setSelectedNotifications] = useState<
+		NotificationType[]
+	>([]);
+
+	const [serviceFilter, setServiceFilter] = useState<string>("");
 	const [isAwaitFetching, setIsAwaitFetching] = useState<boolean>(false);
 
 	const {
@@ -82,29 +92,25 @@ const NotificationsList = () => {
 			search,
 			sortBy: column,
 			sortOrder: direction,
+			service: serviceFilter,
 		}),
 		{
 			enabled: false,
 		},
 	);
-	const [selectedNotification, setSelectedNotification] =
-		useState<NotificationType | null>(null);
-	const { refetch: readRefetch } = getReadNotification(
-		selectedNotification?.id.toString() ?? "",
-		{
-			enabled: false,
-		},
-	);
 
-	useEffect(() => {
-		const markAsRead = async () => {
-			if (selectedNotification && !selectedNotification.read_at) {
-				await readRefetch();
-				await refetch();
-			}
-		};
-		markAsRead();
-	}, [selectedNotification]);
+	const isNoNotifications = notifications?.data.length === 0;
+
+	const { mutateAsync: readNotification } = useMutateData({});
+
+	const handleRead = async (id: number) => {
+		await readNotification({
+			method: "PATCH",
+			endpoint: getFullPath(notificationUrl(id)),
+			body: {},
+			id,
+		});
+	};
 
 	const { mutateAsync: deleteNotification } = useMutateData({
 		onSuccess: () => {
@@ -138,7 +144,7 @@ const NotificationsList = () => {
 
 	useEffect(() => {
 		refetch();
-	}, [direction, currentPage, user]);
+	}, [direction, currentPage, user, serviceFilter]);
 
 	const handleInputSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setIsAwaitFetching(true);
@@ -155,24 +161,101 @@ const NotificationsList = () => {
 		);
 	};
 
-	const displayHeaders = notificationsListHeaders.map((header, key) => (
-		<TableHead
-			key={key}
-			sorted={column === header.name ? direction : null}
-			onSort={() => {
-				if (header.sortable) {
-					handleSort(header.name);
-				}
-			}}
-		>
-			{t(header.headerName)}
-		</TableHead>
-	));
+	const displayHeaders = notificationsListHeaders.map((header, key) =>
+		header.name === "checkbox" ? (
+			<TableHead
+				key={key}
+				className={header.name === "checkbox" ? "text-center" : "text-left"}
+			>
+				<Checkbox
+					disabled={notifications?.data?.length === 0}
+					checked={isSelectedAll}
+					onCheckedChange={(checked: boolean) => {
+						setIsSelectedAll(checked);
+						if (checked) {
+							const newNotifications = notifications?.data.filter(
+								(notification: NotificationType) =>
+									!selectedNotifications.some(
+										(selected) => selected.id === notification.id,
+									),
+							);
+							setSelectedNotifications([
+								...selectedNotifications,
+								...newNotifications,
+							]);
+						} else {
+							setSelectedNotifications(
+								selectedNotifications.filter(
+									(item) =>
+										!notifications?.data?.some(
+											(notification: NotificationType) =>
+												notification.id === item.id,
+										),
+								),
+							);
+						}
+					}}
+				/>
+			</TableHead>
+		) : (
+			<TableHead
+				key={key}
+				sorted={column === header.name ? direction : null}
+				onSort={() => {
+					if (header.sortable && !isNoNotifications) {
+						handleSort(header.name);
+					}
+				}}
+			>
+				{t(header.headerName)}
+			</TableHead>
+		),
+	);
 
 	const tableCells = (notification: NotificationType) => {
 		return notificationsListHeaders.map((header) => {
 			let content: string | React.ReactNode =
 				notification[header.name as keyof NotificationType]?.toString();
+			const isSelected = selectedNotifications.some(
+				(selected) => selected.id === notification.id,
+			);
+			const severity = notification.severity
+				? notification.severity.toLowerCase()
+				: NotificationSeverity.SUCCESS;
+
+			const isNotificationRead = notification.read_at;
+			const severityIcon =
+				severity === NotificationSeverity.ERROR ? (
+					<CircleX color="#F1422F" />
+				) : severity === NotificationSeverity.WARN ? (
+					<TriangleAlert color="#F6A01B" />
+				) : severity === NotificationSeverity.INFO ? (
+					<Info color="#0973DC" />
+				) : (
+					<CircleCheck color="#0AA953" />
+				);
+
+			if (header.name === "checkbox") {
+				content = (
+					<Checkbox
+						checked={isSelected}
+						onCheckedChange={(checked: boolean) => {
+							if (checked) {
+								setSelectedNotifications([
+									...selectedNotifications,
+									notification,
+								]);
+							} else {
+								setSelectedNotifications(
+									selectedNotifications.filter(
+										(item) => item.id !== notification.id,
+									),
+								);
+							}
+						}}
+					/>
+				);
+			}
 
 			if (header.name === "created_at") {
 				const { diffHours } = getDifferentHours(notification[header.name]);
@@ -196,8 +279,15 @@ const NotificationsList = () => {
 					);
 			}
 
-			if (header.name === "summary") {
-				content = <NotificationRowTitle notification={notification} />;
+			if (header.headerName === "title") {
+				content = (
+					<span
+						className={`cursor-pointer color--primary flex items-center gap-1 font-bold text-16px ${isNotificationRead ? "opacity-70" : ""}`}
+						onClick={() => handleRead(notification.id)}
+					>
+						{severityIcon} {content}
+					</span>
+				);
 			}
 
 			if (header.name === "delete") {
@@ -205,10 +295,7 @@ const NotificationsList = () => {
 					<Button
 						variant="ghost"
 						className="p-2"
-						onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
-							e.stopPropagation();
-							handleDelete(notification.id);
-						}}
+						onClick={() => handleDelete(notification.id)}
 					>
 						<Trash2 size={20} />
 					</Button>
@@ -217,23 +304,28 @@ const NotificationsList = () => {
 
 			return (
 				<TableCell
+					onClick={() => {
+						if (header.headerName === "title") {
+							handleRead(notification.id);
+							navigate(`/telemetry/events/${notification.event_id}`);
+						}
+					}}
 					key={header.name}
-					className={`${header.name === "checkbox" ? "text-center" : "text-left"}`}
+					className={`${header.name === "checkbox" ? "text-center" : "text-left"} ${isNotificationRead && header.name !== "delete" ? "opacity-70" : ""}`}
 					width={header.width}
 				>
-					{content}
+					{content || "—"}
 				</TableCell>
 			);
 		});
 	};
 
-	const notificationsList = notifications?.data?.map(
+	const notificationsList = notifications?.data.map(
 		(notification: NotificationType, index: number) => {
 			return (
 				<TableRow
 					key={index}
-					className={`${!notification.read_at ? "bg-muted/50" : ""} h-[40px] cursor-pointer`}
-					onClick={() => setSelectedNotification(notification)}
+					className={`${!notification.read_at ? "bg-muted/50" : ""} h-[40px]`}
 				>
 					{tableCells(notification)}
 				</TableRow>
@@ -241,11 +333,23 @@ const NotificationsList = () => {
 		},
 	);
 
-	const options = [
-		{ label: "Test option 1", value: "test-option-1" },
-		{ label: "Test option 2", value: "test-option-2" },
-		{ label: "Test option 3", value: "test-option-3" },
-	];
+	const notificationsNotFound = (
+		<TableRow className="hover:bg-transparent">
+			<TableCell colSpan="5">
+				<div className="flex items-center justify-center">
+					<p className="text-center text-lg p-4">{t("noNotifications")}</p>
+				</div>
+			</TableCell>
+		</TableRow>
+	);
+
+	const onSelectValueChange = (value: string) => {
+		if (value !== "all") {
+			setServiceFilter(value);
+		} else {
+			setServiceFilter("");
+		}
+	};
 
 	return (
 		<Segment>
@@ -274,15 +378,15 @@ const NotificationsList = () => {
 						variant="search"
 						onChange={handleInputSearch}
 					/>
-					<Select value={filter} onValueChange={setFilter}>
+					<Select value={serviceFilter} onValueChange={onSelectValueChange}>
 						<SelectTrigger>
 							<SelectValue placeholder={t("filterByService")} />
 						</SelectTrigger>
 						<SelectContent>
 							<SelectGroup>
-								{options.map((option) => (
+								{servicesOptions.map((option) => (
 									<SelectItem key={option.value} value={option.value}>
-										{option.label}
+										{option.label === "all" ? t(option.label) : option.label}
 									</SelectItem>
 								))}
 							</SelectGroup>
@@ -297,7 +401,19 @@ const NotificationsList = () => {
 					>
 						<RefreshCw size={20} />
 					</Button>
-					<Button>{t("markAllAsRead")}</Button>
+					<Button
+						variant="outline"
+						className="p-2 color--red"
+						disabled={selectedNotifications.length === 0}
+					>
+						{t("delete")}{" "}
+						{selectedNotifications.length > 0 && selectedNotifications.length}
+					</Button>
+					<Button disabled={notifications?.data.length === 0}>
+						{selectedNotifications.length === 0
+							? t("markAllAsRead")
+							: `${t("mark")} ${selectedNotifications.length} ${t("asRead")}`}
+					</Button>
 				</div>
 			</div>
 
@@ -309,9 +425,17 @@ const NotificationsList = () => {
 						<TableHeader>
 							<TableRow>{displayHeaders}</TableRow>
 						</TableHeader>
-						<TableBody>{notificationsList}</TableBody>
+						<TableBody>
+							{isNoNotifications ? notificationsNotFound : notificationsList}
+						</TableBody>
 					</Table>
 					<div className="flex justify-between items-center mt-4">
+						{!isNoNotifications && (
+							<p className="color--grey w-full">
+								{selectedNotifications.length} {t("of")} {notifications?.total}{" "}
+								{t("rowsSelected")}
+							</p>
+						)}
 						<Paginator
 							currentPage={currentPage}
 							totalPages={Math.ceil(
