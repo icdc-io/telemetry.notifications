@@ -31,49 +31,26 @@ type TimeFormsType = {
 };
 
 export const formatDateToDateRange = (
-	dateString: string,
-	t: (key: string) => string,
+	timeUnixNano: string,
 	lang: string,
-) => {
-	const { diffMinutes, diffHours } = getDifferentHours(dateString);
+): string => {
+	const { diffMinutes, diffHours } = getDifferentHours(timeUnixNano);
 
-	// Helper function for Russian pluralization
-	const getPluralForm = (number: number, forms: TimeFormsType) => {
-		if (number % 100 >= 11 && number % 100 <= 14) {
-			return forms.many;
-		}
-		if (number % 10 === 1) {
-			return forms.one;
-		}
-		if (number % 10 >= 2 && number % 10 <= 4) {
-			return forms.few;
-		}
-		return forms.many;
-	};
+	if (diffHours >= 24) return formatDateToLocale(timeUnixNano, lang);
 
-	if (diffMinutes < 1) {
-		return t("lessThan1MinuteAgo");
+	const rtf = new Intl.RelativeTimeFormat(lang, {
+		style: "long",
+	});
+
+	if (diffHours >= 1) {
+		return rtf.format(-diffHours, "hours");
 	}
 
-	if (diffMinutes < 60) {
-		const minuteForms: TimeFormsType = {
-			one: t("minuteAgo"),
-			few: t("fewMinutesAgo"),
-			many: t("manyMinutesAgo"),
-		};
-		return `${diffMinutes} ${getPluralForm(diffMinutes, minuteForms)}`;
+	if (diffMinutes >= 1) {
+		return rtf.format(-diffMinutes, "minutes");
 	}
 
-	if (diffHours < 24) {
-		const hourForms: TimeFormsType = {
-			one: t("hourAgo"),
-			few: t("fewHourAgo"),
-			many: t("manyHoursAgo"),
-		};
-		return `${diffHours} ${getPluralForm(diffHours, hourForms)}`;
-	}
-
-	return formatDateToLocale(dateString, lang);
+	return "lessThan1MinuteAgo";
 };
 
 export const getFormattedDate = (date: Date | null, defaultValue: string) => {

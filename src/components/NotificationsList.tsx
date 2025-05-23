@@ -261,7 +261,6 @@ const NotificationsList = () => {
 				const { diffHours } = getDifferentHours(notification[header.name]);
 				const timeRange = formatDateToDateRange(
 					notification[header.name],
-					t,
 					i18n.language,
 				);
 				const localeDate = formatDateToLocale(
@@ -272,7 +271,7 @@ const NotificationsList = () => {
 				content =
 					diffHours < 24 ? (
 						<Popup content={localeDate}>
-							<p>{timeRange}</p>
+							<p>{t(timeRange)}</p>
 						</Popup>
 					) : (
 						timeRange
@@ -282,10 +281,15 @@ const NotificationsList = () => {
 			if (header.headerName === "title") {
 				content = (
 					<span
-						className={`cursor-pointer color--primary flex items-center gap-1 font-bold text-16px ${isNotificationRead ? "opacity-70" : ""}`}
+						className="cursor-pointer color--primary flex items-center gap-2"
 						onClick={() => handleRead(notification.id)}
 					>
-						{severityIcon} {content}
+						{severityIcon}{" "}
+						<p
+							className={`font-bold text-16px ${isNotificationRead ? "opacity-70" : ""}`}
+						>
+							{content}
+						</p>
 					</span>
 				);
 			}
@@ -311,7 +315,14 @@ const NotificationsList = () => {
 						}
 					}}
 					key={header.name}
-					className={`${header.name === "checkbox" ? "text-center" : "text-left"} ${isNotificationRead && header.name !== "delete" ? "opacity-70" : ""}`}
+					className={`${header.name === "checkbox" ? "text-center" : "text-left"} ${
+						isNotificationRead &&
+						header.name !== "delete" &&
+						header.name !== "checkbox" &&
+						header.headerName !== "title"
+							? "opacity-70"
+							: ""
+					}`}
 					width={header.width}
 				>
 					{content || "—"}
