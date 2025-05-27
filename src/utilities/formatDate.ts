@@ -24,12 +24,6 @@ export const getDifferentHours = (dateString: string) => {
 	return { diffMinutes, diffHours };
 };
 
-type TimeFormsType = {
-	one: string;
-	few: string;
-	many: string;
-};
-
 export const formatDateToDateRange = (
 	timeUnixNano: string,
 	lang: string,
