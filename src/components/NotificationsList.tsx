@@ -1,13 +1,19 @@
-import { getFullPath, notificationUrl } from "@/AppConstants";
+import {
+	NOTIFICATIONS_URL,
+	getFullPath,
+	notificationUrl,
+} from "@/AppConstants";
 import {
 	DEFAULT_PER_PAGE,
 	NotificationSeverity,
 	type NotificationType,
+	type ServiceOptionType,
+	type ServiceType,
 	SortDirection,
 	notificationsListHeaders,
-	servicesOptions,
 } from "@/constants/initialData";
 import { getNotificationsList } from "@/queries/getNotificationsList";
+import { getServicesOptions } from "@/queries/getServicesOptions";
 import { buildQueryData } from "@/utilities/buildQueryData";
 import { debounce } from "@/utilities/debounce";
 import {
@@ -15,6 +21,8 @@ import {
 	formatDateToLocale,
 	getDifferentHours,
 } from "@/utilities/formatDate";
+import { useQueryClient } from "@tanstack/react-query";
+import { getAppId } from "container/Api";
 import { useMutateData } from "container/Api";
 import { Button } from "container/Button";
 import { Checkbox } from "container/Checkbox";
@@ -44,7 +52,6 @@ import {
 import { TitleWithCounter } from "container/TitleWithCounter";
 import type { RootState } from "container/compiled-types/src/redux/store";
 import {
-	CircleAlert,
 	CircleCheck,
 	CircleX,
 	Info,
@@ -60,6 +67,9 @@ import { useNavigate } from "react-router-dom";
 const NotificationsList = () => {
 	const { t, i18n } = useTranslation();
 	const navigate = useNavigate();
+
+	const queryClient = useQueryClient();
+	const appId = getAppId(window.location.pathname);
 
 	const user = useAppSelector((state: RootState) => state.host.user);
 
@@ -99,6 +109,17 @@ const NotificationsList = () => {
 		},
 	);
 
+	const {
+		data: servicesOptionsData,
+		isFetching: isFetchingServicesOptions,
+		isError: isErrorServicesOptions,
+	} = getServicesOptions();
+
+	const servicesOptions = servicesOptionsData?.map((option: ServiceType) => ({
+		label: option.name,
+		value: option.name,
+	}));
+
 	const isNoNotifications = notifications?.data.length === 0;
 
 	const { mutateAsync: readNotification } = useMutateData({});
@@ -118,11 +139,80 @@ const NotificationsList = () => {
 		},
 	});
 
-	const handleDelete = async (id: number) => {
+	const handleDeleteOne = async (id: number) => {
 		await deleteNotification({
 			method: "DELETE",
 			endpoint: getFullPath(notificationUrl(id)),
 			id,
+		});
+	};
+
+	const { mutateAsync: deleteMarkedNotifications } = useMutateData({
+		onSuccess: () => {
+			refetch();
+		},
+	});
+
+	const handleDeleteMarked = async () => {
+		if (selectedNotifications.length > 0) {
+			await deleteMarkedNotifications({
+				method: "DELETE",
+				endpoint: getFullPath(NOTIFICATIONS_URL),
+				body: {
+					ids: selectedNotifications.map((notification) => notification.id),
+				},
+				headers: {
+					"Content-Type": "application/json",
+				},
+			});
+		}
+	};
+
+	const notificationsQueryKey = [
+		appId,
+		getFullPath(NOTIFICATIONS_URL),
+		buildQueryData({
+			pageLimit: DEFAULT_PER_PAGE,
+			pageOffset: (currentPage - 1) * DEFAULT_PER_PAGE,
+			search,
+			sortBy: column,
+			sortOrder: direction,
+			service: serviceFilter,
+		}),
+	];
+
+	const { mutateAsync: readMarkedNotification } = useMutateData({
+		onSuccess: (updatedNotifications: NotificationType[]) => {
+			queryClient.setQueryData(
+				notificationsQueryKey,
+				(oldData: { data: NotificationType[]; total: number }) => {
+					return {
+						...oldData,
+						data: oldData.data.map((notification: NotificationType) => {
+							const matchingNotification = updatedNotifications.find(
+								(un: NotificationType) => un.id === notification.id,
+							);
+							if (matchingNotification) {
+								return {
+									...notification,
+									read_at: matchingNotification.read_at,
+								};
+							}
+							return notification;
+						}),
+					};
+				},
+			);
+		},
+	});
+
+	const handleMarkAsRead = async () => {
+		await readMarkedNotification({
+			method: "PATCH",
+			endpoint: getFullPath(NOTIFICATIONS_URL),
+			body: {
+				ids: selectedNotifications.map((notification) => notification.id),
+			},
 		});
 	};
 
@@ -299,7 +389,7 @@ const NotificationsList = () => {
 					<Button
 						variant="ghost"
 						className="p-2"
-						onClick={() => handleDelete(notification.id)}
+						onClick={() => handleDeleteOne(notification.id)}
 					>
 						<Trash2 size={20} />
 					</Button>
@@ -395,11 +485,13 @@ const NotificationsList = () => {
 						</SelectTrigger>
 						<SelectContent>
 							<SelectGroup>
-								{servicesOptions.map((option) => (
-									<SelectItem key={option.value} value={option.value}>
-										{option.label === "all" ? t(option.label) : option.label}
-									</SelectItem>
-								))}
+								{!isFetchingServicesOptions &&
+									!isErrorServicesOptions &&
+									servicesOptions?.map((option: ServiceOptionType) => (
+										<SelectItem key={option.value} value={option.value}>
+											{option.label === "all" ? t(option.label) : option.label}
+										</SelectItem>
+									))}
 							</SelectGroup>
 						</SelectContent>
 					</Select>
@@ -416,11 +508,15 @@ const NotificationsList = () => {
 						variant="outline"
 						className="p-2 color--red"
 						disabled={selectedNotifications.length === 0}
+						onClick={handleDeleteMarked}
 					>
 						{t("delete")}{" "}
 						{selectedNotifications.length > 0 && selectedNotifications.length}
 					</Button>
-					<Button disabled={notifications?.data.length === 0}>
+					<Button
+						disabled={notifications?.data.length === 0}
+						onClick={handleMarkAsRead}
+					>
 						{selectedNotifications.length === 0
 							? t("markAllAsRead")
 							: `${t("mark")} ${selectedNotifications.length} ${t("asRead")}`}

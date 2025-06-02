@@ -12,87 +12,9 @@ export interface paths {
 			cookie?: never;
 		};
 		/** Show notification channel settings */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Channel"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		get: operations["channels.get"];
 		/** Update notification channel settings */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: {
-				content: {
-					"application/json": components["schemas"]["Channel"];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Channel"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		put: operations["channels.update"];
 		post?: never;
 		delete?: never;
 		options?: never;
@@ -108,92 +30,18 @@ export interface paths {
 			cookie?: never;
 		};
 		/** Get notification configs list */
-		get: {
-			parameters: {
-				query?: {
-					"page[limit]"?: string;
-					"page[offset]"?: string;
-					"filter[search]"?: string;
-					"filter[user.username]"?: string;
-					sort?: string;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						"X-Total-Count"?: number;
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Config"][];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		get: operations["configs.list"];
 		put?: never;
 		/** Create new notification config */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: {
-				content: {
-					"application/json": components["schemas"]["Config"];
-				};
-			};
-			responses: {
-				/** @description Created */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Config"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
-		delete?: never;
+		post: operations["configs.create"];
+		/**
+		 * Delete all or specific configs
+		 * @description Delete all configs or specific configss by IDs.
+		 *     If no IDs are provided, all configs will be deleted.
+		 *     If IDs are provided, only those configs will be deleted.
+		 *
+		 */
+		delete: operations["configs.batch.delete"];
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -207,170 +55,16 @@ export interface paths {
 			cookie?: never;
 		};
 		/** Show config */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Config"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		get: operations["configs.get"];
 		/** Update config */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: {
-				content: {
-					"application/json": components["schemas"]["Config"];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Config"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		put: operations["configs.replace"];
 		post?: never;
 		/** Delete config */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description No content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		delete: operations["configs.delete"];
 		options?: never;
 		head?: never;
 		/** Update config */
-		patch: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: {
-				content: {
-					"application/json": components["schemas"]["ConfigUpdateBody"];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Config"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		patch: operations["configs.update"];
 		trace?: never;
 	};
 	"/notifications": {
@@ -381,108 +75,27 @@ export interface paths {
 			cookie?: never;
 		};
 		/** Get notifications list */
-		get: {
-			parameters: {
-				query?: {
-					"page[limit]"?: string;
-					"page[offset]"?: string;
-					"filter[search]"?: string;
-					"filter[service]"?: string;
-					sort?: string;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						"X-Total-Count"?: number;
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Notification"][];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		get: operations["notifications.list"];
 		put?: never;
 		post?: never;
-		delete?: never;
+		/**
+		 * Delete all or specific notifications
+		 * @description Delete all notifications or specific notifications by IDs.
+		 *     If no IDs are provided, all notifications will be deleted.
+		 *     If IDs are provided, only those notifications will be deleted.
+		 *
+		 */
+		delete: operations["notifications.batch.delete"];
 		options?: never;
 		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	"/notifications/read_all": {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		/** Read all notifications */
-		get: {
-			parameters: {
-				query?: {
-					"filter[search]"?: string;
-					"filter[service]"?: string;
-				};
-				header?: never;
-				path?: never;
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
-		put?: never;
-		post?: never;
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
+		/**
+		 * Read all or specific notifications
+		 * @description Read all notifications or specific notifications by IDs.
+		 *     If no IDs are provided, all notifications will be marked as read.
+		 *     If IDs are provided, only those notifications will be marked as read.
+		 *
+		 */
+		patch: operations["notifications.batch.read"];
 		trace?: never;
 	};
 	"/notifications/{id}": {
@@ -493,124 +106,15 @@ export interface paths {
 			cookie?: never;
 		};
 		/** Show notification (do not read) */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Notification"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		get: operations["notifications.get"];
 		put?: never;
 		post?: never;
 		/** Delete notification */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description No content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		delete: operations["notifications.delete"];
 		options?: never;
 		head?: never;
 		/** Read notification */
-		patch: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Notification"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		patch: operations["notifications.read"];
 		trace?: never;
 	};
 	"/configs/{id}/rules": {
@@ -621,88 +125,10 @@ export interface paths {
 			cookie?: never;
 		};
 		/** Get config rules */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Rule"][];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		get: operations["rules.list"];
 		put?: never;
 		/** Add rule */
-		post: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: {
-				content: {
-					"application/json": components["schemas"]["Rule"];
-				};
-			};
-			responses: {
-				/** @description Created */
-				201: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Rule"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		post: operations["rules.create"];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -717,125 +143,29 @@ export interface paths {
 			cookie?: never;
 		};
 		/** Show config rule */
-		get: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Rule"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		get: operations["rules.get"];
 		/** Update config rule */
-		put: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: {
-				content: {
-					"application/json": components["schemas"]["Rule"];
-				};
-			};
-			responses: {
-				/** @description OK */
-				200: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": components["schemas"]["Rule"];
-					};
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
-		};
+		put: operations["rules.update"];
 		post?: never;
 		/** Remove config rule */
-		delete: {
-			parameters: {
-				query?: never;
-				header?: never;
-				path: {
-					id: number;
-				};
-				cookie?: never;
-			};
-			requestBody?: never;
-			responses: {
-				/** @description No content */
-				204: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content?: never;
-				};
-				/** @description Error */
-				500: {
-					headers: {
-						[name: string]: unknown;
-					};
-					content: {
-						"application/json": {
-							message?: string;
-							/** @example 500 */
-							status?: number;
-							/** @example ETN000 */
-							code?: string;
-							errors?: string[];
-						};
-					};
-				};
-			};
+		delete: operations["rules.delete"];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	"/options/services": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
 		};
+		/** Get list of options for services (and relevant resource-types and events) used for drop-down menus in rules */
+		get: operations["options.services.list"];
+		put?: never;
+		post?: never;
+		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -963,6 +293,23 @@ export interface components {
 			/** @example 2025-04-10T13:39:39Z */
 			readonly updated_at?: string;
 		};
+		Service_Option: {
+			/** @example compute */
+			name?: string;
+			/** @example [
+			 *       "instance-groups",
+			 *       "instances",
+			 *       "ssh-keys"
+			 *     ] */
+			"resource-types"?: string[];
+			/** @example [
+			 *       "instance.create.started",
+			 *       "instance.create.ended",
+			 *       "instance.delete.started",
+			 *       "instance.delete.ended"
+			 *     ] */
+			events?: string[];
+		};
 		User: {
 			/** @example 7 */
 			id?: number;
@@ -974,11 +321,580 @@ export interface components {
 			updated_at?: string;
 		};
 	};
-	responses: never;
-	parameters: never;
+	responses: {
+		/** @description Generic Error */
+		InternalError: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				"application/json": {
+					message?: string;
+					/** @example 500 */
+					status?: number;
+					/** @example ETN000 */
+					code?: string;
+					errors?: string[];
+				};
+			};
+		};
+	};
+	parameters: {
+		/** @description Number of items per page */
+		Page_Limit: string;
+		/** @description Offset for pagination (starting from 0) */
+		Page_Offset: string;
+		/** @description Search term for filtering results */
+		Filter_Search: string;
+	};
 	requestBodies: never;
 	headers: never;
 	pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+	"channels.get": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Channel"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"channels.update": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": components["schemas"]["Channel"];
+			};
+		};
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Channel"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"configs.list": {
+		parameters: {
+			query?: {
+				/** @description Number of items per page */
+				"page[limit]"?: components["parameters"]["Page_Limit"];
+				/** @description Offset for pagination (starting from 0) */
+				"page[offset]"?: components["parameters"]["Page_Offset"];
+				/** @description Search term for filtering results */
+				"filter[search]"?: components["parameters"]["Filter_Search"];
+				"filter[user.username]"?: string;
+				sort?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					"X-Total-Count"?: number;
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Config"][];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"configs.create": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": components["schemas"]["Config"];
+			};
+		};
+		responses: {
+			/** @description Created */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Config"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"configs.batch.delete": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": {
+					/** @example [
+					 *       751,
+					 *       347
+					 *     ] */
+					ids?: number[];
+				};
+			};
+		};
+		responses: {
+			/** @description No content */
+			204: {
+				headers: {
+					"X-Total-Count"?: number;
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	"configs.get": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Config"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"configs.replace": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": components["schemas"]["Config"];
+			};
+		};
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Config"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"configs.delete": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description No content */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"configs.update": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": components["schemas"]["ConfigUpdateBody"];
+			};
+		};
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Config"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"notifications.list": {
+		parameters: {
+			query?: {
+				/** @description Number of items per page */
+				"page[limit]"?: components["parameters"]["Page_Limit"];
+				/** @description Offset for pagination (starting from 0) */
+				"page[offset]"?: components["parameters"]["Page_Offset"];
+				/** @description Search term for filtering results */
+				"filter[search]"?: components["parameters"]["Filter_Search"];
+				"filter[service]"?: string;
+				sort?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					"X-Total-Count"?: number;
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Notification"][];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"notifications.batch.delete": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": {
+					/** @example [
+					 *       751,
+					 *       347
+					 *     ] */
+					ids?: number[];
+				};
+			};
+		};
+		responses: {
+			/** @description No content */
+			204: {
+				headers: {
+					"X-Total-Count"?: number;
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"notifications.batch.read": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": {
+					/** @example [
+					 *       1337,
+					 *       1338
+					 *     ] */
+					ids?: number[];
+				};
+			};
+		};
+		responses: {
+			/** @description No content */
+			204: {
+				headers: {
+					"X-Total-Count"?: number;
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"notifications.get": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Notification"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"notifications.delete": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description No content */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"notifications.read": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Notification"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"rules.list": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Rule"][];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"rules.create": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": components["schemas"]["Rule"];
+			};
+		};
+		responses: {
+			/** @description Created */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Rule"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"rules.get": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Rule"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"rules.update": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				"application/json": components["schemas"]["Rule"];
+			};
+		};
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Rule"];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"rules.delete": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description No content */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+	"options.services.list": {
+		parameters: {
+			query?: {
+				/** @description Number of items per page */
+				"page[limit]"?: components["parameters"]["Page_Limit"];
+				/** @description Offset for pagination (starting from 0) */
+				"page[offset]"?: components["parameters"]["Page_Offset"];
+				/** @description Search term for filtering results */
+				"filter[search]"?: components["parameters"]["Filter_Search"];
+				"filter[name]"?: string;
+				sort?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OK */
+			200: {
+				headers: {
+					/** @description Total number of service options */
+					"X-Total-Count"?: number;
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": components["schemas"]["Service_Option"][];
+				};
+			};
+			500: components["responses"]["InternalError"];
+		};
+	};
+}

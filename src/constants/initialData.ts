@@ -41,7 +41,6 @@ export const notificationsListHeaders: NotificationsListHeadersType[] = [
 	{ name: "checkbox", headerName: "", sortable: false, width: 1 },
 	{ name: "summary", headerName: "title", sortable: true, width: 3 },
 	{ name: "body", headerName: "message", sortable: true, width: 3 },
-	// { name: "severity", headerName: "type", sortable: true, width: 1 },
 	{
 		name: "service",
 		headerName: "service",
@@ -64,25 +63,11 @@ export const notificationsListHeaders: NotificationsListHeadersType[] = [
 
 export const DEFAULT_PER_PAGE = 50;
 
-type ServiceOption = {
+export type ServiceOptionType = {
 	label: string;
 	value: string;
 };
 
-export const servicesOptions: ServiceOption[] = [
-	{ label: "all", value: "all" },
-	{ label: "compute", value: "compute" },
-	{ label: "storage", value: "storage" },
-	{ label: "storage.s3", value: "storage.s3" },
-	{ label: "storage.iscsi", value: "storage.iscsi" },
-	{ label: "vpc", value: "vpc" },
-	{ label: "vpn", value: "vpn" },
-	{ label: "alb", value: "alb" },
-	{ label: "account", value: "account" },
-	{ label: "account.my", value: "account.my" },
-	{ label: "invoice", value: "invoice" },
-	{ label: "payment", value: "payment" },
-	{ label: "billing.engine", value: "billing.engine" },
-	{ label: "database", value: "database" },
-	{ label: "mq", value: "mq" },
-];
+export type ServiceType = {
+	name: string;
+};
