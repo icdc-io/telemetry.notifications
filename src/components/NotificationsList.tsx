@@ -487,11 +487,15 @@ const NotificationsList = () => {
 							<SelectGroup>
 								{!isFetchingServicesOptions &&
 									!isErrorServicesOptions &&
-									servicesOptions?.map((option: ServiceOptionType) => (
-										<SelectItem key={option.value} value={option.value}>
-											{option.label === "all" ? t(option.label) : option.label}
-										</SelectItem>
-									))}
+									[{ label: "all", value: "all" }, ...servicesOptions]?.map(
+										(option: ServiceOptionType) => (
+											<SelectItem key={option.value} value={option.value}>
+												{option.label === "all"
+													? t(option.label)
+													: option.label}
+											</SelectItem>
+										),
+									)}
 							</SelectGroup>
 						</SelectContent>
 					</Select>
