@@ -145,6 +145,8 @@ const NotificationsList = () => {
 			endpoint: getFullPath(notificationUrl(id)),
 			id,
 		});
+		setSelectedNotifications([]);
+		setIsSelectedAll(false);
 	};
 
 	const { mutateAsync: deleteMarkedNotifications } = useMutateData({
@@ -161,11 +163,10 @@ const NotificationsList = () => {
 				body: {
 					ids: selectedNotifications.map((notification) => notification.id),
 				},
-				headers: {
-					"Content-Type": "application/json",
-				},
 			});
 		}
+		setSelectedNotifications([]);
+		setIsSelectedAll(false);
 	};
 
 	const notificationsQueryKey = [
