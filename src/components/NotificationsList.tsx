@@ -321,13 +321,13 @@ const NotificationsList = () => {
 			const isNotificationRead = notification.read_at;
 			const severityIcon =
 				severity === NotificationSeverity.ERROR ? (
-					<CircleX color="#F1422F" />
+					<CircleX color="#F1422F" size={24} />
 				) : severity === NotificationSeverity.WARN ? (
-					<TriangleAlert color="#F6A01B" />
+					<TriangleAlert color="#F6A01B" size={24} />
 				) : severity === NotificationSeverity.INFO ? (
-					<Info color="#0973DC" />
+					<Info color="#0973DC" size={24} />
 				) : (
-					<CircleCheck color="#0AA953" />
+					<CircleCheck color="#0AA953" size={24} />
 				);
 
 			if (header.name === "checkbox") {
@@ -376,7 +376,9 @@ const NotificationsList = () => {
 			if (header.headerName === "title") {
 				content = (
 					<span className="cursor-pointer color--primary flex items-center gap-2">
-						{severityIcon}{" "}
+						<div className="flex items-center justify-center w-[24px] h-[24px]">
+							{severityIcon}
+						</div>
 						<p
 							className={`font-bold text-16px ${isNotificationRead ? "opacity-70" : ""}`}
 						>
