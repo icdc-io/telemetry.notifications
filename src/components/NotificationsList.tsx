@@ -292,11 +292,15 @@ const NotificationsList = () => {
 			<TableHead
 				key={key}
 				sorted={column === header.name ? direction : null}
-				onSort={() => {
-					if (header.sortable && !isNoNotifications) {
-						handleSort(header.name);
-					}
-				}}
+				onSort={
+					header.sortable
+						? () => {
+								if (header.sortable && !isNoNotifications) {
+									handleSort(header.name);
+								}
+							}
+						: undefined
+				}
 			>
 				{t(header.headerName)}
 			</TableHead>
@@ -371,10 +375,7 @@ const NotificationsList = () => {
 
 			if (header.headerName === "title") {
 				content = (
-					<span
-						className="cursor-pointer color--primary flex items-center gap-2"
-						onClick={() => handleRead(notification.id)}
-					>
+					<span className="cursor-pointer color--primary flex items-center gap-2">
 						{severityIcon}{" "}
 						<p
 							className={`font-bold text-16px ${isNotificationRead ? "opacity-70" : ""}`}
@@ -406,7 +407,7 @@ const NotificationsList = () => {
 						}
 					}}
 					key={header.name}
-					className={`${header.name === "checkbox" ? "text-center" : "text-left"} ${
+					className={`${header.name === "checkbox" || header.name === "delete" ? "text-center" : "text-left"} ${
 						isNotificationRead &&
 						header.name !== "delete" &&
 						header.name !== "checkbox" &&

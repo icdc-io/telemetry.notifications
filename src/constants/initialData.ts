@@ -39,13 +39,13 @@ export type NotificationsType = {
 
 export const notificationsListHeaders: NotificationsListHeadersType[] = [
 	{ name: "checkbox", headerName: "", sortable: false, width: 1 },
-	{ name: "summary", headerName: "title", sortable: true, width: 3 },
-	{ name: "body", headerName: "message", sortable: true, width: 3 },
+	{ name: "summary", headerName: "title", sortable: true, width: 4 },
+	{ name: "body", headerName: "message", sortable: true, width: 4 },
 	{
 		name: "service",
 		headerName: "service",
 		sortable: true,
-		width: 1,
+		width: 2,
 	},
 	{
 		name: "created_at",
