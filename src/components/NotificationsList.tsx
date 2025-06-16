@@ -122,7 +122,9 @@ const NotificationsList = () => {
 
 	const isNoNotifications = notifications?.data.length === 0;
 
-	const { mutateAsync: readNotification } = useMutateData({});
+	const { mutateAsync: readNotification } = useMutateData({
+		notificationDisabled: true,
+	});
 
 	const handleRead = async (id: number) => {
 		await readNotification({
