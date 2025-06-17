@@ -21,8 +21,7 @@ export default ({ envMode }) => {
 		},
 		tools: {
 			rspack: (config, { appendPlugins }) => {
-				// config.output?.publicPath = "auto";
-				// config?.output?.publicPath = "auto";
+				if (config.output) config.output.publicPath = "auto";
 				const plugins: BundlerPluginInstance[] = [
 					new ModuleFederationPlugin(mfConfig(envMode)),
 				];
@@ -34,12 +33,6 @@ export default ({ envMode }) => {
 						}),
 					);
 				appendPlugins(plugins);
-				return {
-					...config,
-					output: {
-						publicPath: "auto",
-					},
-				};
 			},
 		},
 		plugins: [
