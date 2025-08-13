@@ -185,14 +185,15 @@ const NotificationsList = () => {
 	];
 
 	const { mutateAsync: readMarkedNotification } = useMutateData({
-		onSuccess: (updatedNotifications: NotificationType[]) => {
+		onSuccess: (updatedNotifications: { data: NotificationType[] }) => {
+			console.log("updatedNotifications", updatedNotifications);
 			queryClient.setQueryData(
 				notificationsQueryKey,
 				(oldData: { data: NotificationType[]; total: number }) => {
 					return {
 						...oldData,
 						data: oldData.data.map((notification: NotificationType) => {
-							const matchingNotification = updatedNotifications.find(
+							const matchingNotification = updatedNotifications.data.find(
 								(un: NotificationType) => un.id === notification.id,
 							);
 							if (matchingNotification) {
