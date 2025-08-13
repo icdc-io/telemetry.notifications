@@ -219,6 +219,8 @@ const NotificationsList = () => {
 					}
 				: {},
 		});
+		setSelectedNotifications([]);
+		setIsSelectedAll(false);
 	};
 
 	if (isError) return <ErrorScreen />;
