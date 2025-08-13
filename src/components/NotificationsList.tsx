@@ -213,9 +213,11 @@ const NotificationsList = () => {
 		await readMarkedNotification({
 			method: "PATCH",
 			endpoint: getFullPath(NOTIFICATIONS_URL),
-			body: {
-				ids: selectedNotifications.map((notification) => notification.id),
-			},
+			body: selectedNotifications.length
+				? {
+						ids: selectedNotifications.map((notification) => notification.id),
+					}
+				: {},
 		});
 	};
 
