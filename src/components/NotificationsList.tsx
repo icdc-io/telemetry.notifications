@@ -185,14 +185,14 @@ const NotificationsList = () => {
 	];
 
 	const { mutateAsync: readMarkedNotification } = useMutateData({
-		onSuccess: (updatedNotifications: NotificationType[]) => {
+		onSuccess: (updatedNotifications: { data: NotificationType[] }) => {
 			queryClient.setQueryData(
 				notificationsQueryKey,
 				(oldData: { data: NotificationType[]; total: number }) => {
 					return {
 						...oldData,
 						data: oldData.data.map((notification: NotificationType) => {
-							const matchingNotification = updatedNotifications.find(
+							const matchingNotification = updatedNotifications.data.find(
 								(un: NotificationType) => un.id === notification.id,
 							);
 							if (matchingNotification) {
@@ -213,10 +213,14 @@ const NotificationsList = () => {
 		await readMarkedNotification({
 			method: "PATCH",
 			endpoint: getFullPath(NOTIFICATIONS_URL),
-			body: {
-				ids: selectedNotifications.map((notification) => notification.id),
-			},
+			body: selectedNotifications.length
+				? {
+						ids: selectedNotifications.map((notification) => notification.id),
+					}
+				: {},
 		});
+		setSelectedNotifications([]);
+		setIsSelectedAll(false);
 	};
 
 	if (isError) return <ErrorScreen />;
