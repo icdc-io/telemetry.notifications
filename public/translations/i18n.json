@@ -1,0 +1,28 @@
+{
+	"en": {
+		"translation": {
+			"notificationsDescription": "This page allows you to view notifications across services for the currently selected account and location, stored only for 30 days.",
+			"filterByService": "Filter by service",
+			"mark": "Mark",
+			"asRead": "as read",
+			"of": "of",
+			"rowsSelected": "row(s) selected.",
+			"lessThan1MinuteAgo": "Less than 1 minute ago",
+			"title": "Title",
+			"message": "Message"
+		}
+	},
+	"ru": {
+		"translation": {
+			"notificationsDescription": "Эта страница позволяет просматривать уведомления по всем сервисам для выбранного аккаунта и местоположения, сохраненные только за 30 дней.",
+			"filterByService": "Фильтровать по сервису",
+			"mark": "Отметить",
+			"asRead": "как прочитанные",
+			"of": "из",
+			"rowsSelected": "строк выбрано.",
+			"lessThan1MinuteAgo": "Менее 1 минуты назад",
+			"title": "Название",
+			"message": "Сообщение"
+		}
+	}
+}
