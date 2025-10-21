@@ -28,6 +28,11 @@ export const mfConfig = (envMode) => ({
 			strictVersion: true,
 			requiredVersion: dependencies["react-i18next"],
 		},
+		i18next: {
+			singleton: true,
+			strictVersion: true,
+			requiredVersion: dependencies.i18next,
+		},
 		"@tanstack/react-query": {
 			singleton: true,
 			strictVersion: true,
