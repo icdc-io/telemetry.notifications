@@ -26,5 +26,3 @@ declare module "container/Segment";
 declare module "container/TitleWithCounter";
 declare module "container/Popup";
 declare module "container/Select";
-declare module "container/useSpecificTranslations";
-declare const __webpack_public_path__: string;
