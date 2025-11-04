@@ -1,7 +1,6 @@
-import { getFullPath } from "@/AppConstants";
-import { NOTIFICATIONS_URL } from "@/AppConstants";
-import type { QueryObjectType } from "@/utilities/buildQueryData";
 import { useFetchData } from "container/Api";
+import { getFullPath, NOTIFICATIONS_URL } from "@/AppConstants";
+import type { QueryObjectType } from "@/utilities/buildQueryData";
 
 export const getNotificationsList = (
 	queryParams: QueryObjectType,
