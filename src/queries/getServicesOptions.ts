@@ -1,6 +1,5 @@
-import { SERVICES_OPTIONS_URL, getFullPath } from "@/AppConstants";
-import type { QueryObjectType } from "@/utilities/buildQueryData";
 import { useFetchData } from "container/Api";
+import { getFullPath, SERVICES_OPTIONS_URL } from "@/AppConstants";
 
 export const getServicesOptions = () =>
 	useFetchData({
