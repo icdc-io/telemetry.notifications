@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { getAppId, useMutateData } from "container/Api";
+import { useMutateData } from "container/Api";
 import { Button } from "container/Button";
 import { Checkbox } from "container/Checkbox";
 import type { RootState } from "container/compiled-types/src/redux/store";
@@ -68,7 +68,6 @@ const NotificationsList = () => {
 	const navigate = useNavigate();
 
 	const queryClient = useQueryClient();
-	const appId = getAppId(window.location.pathname);
 
 	const user = useAppSelector((state: RootState) => state.host.user);
 
@@ -94,6 +93,7 @@ const NotificationsList = () => {
 		refetch,
 		isFetching,
 		isError,
+		queryKey,
 	} = getNotificationsList(
 		buildQueryData({
 			pageLimit: DEFAULT_PER_PAGE,
@@ -170,24 +170,12 @@ const NotificationsList = () => {
 		setIsSelectedAll(false);
 	};
 
-	const notificationsQueryKey = [
-		appId,
-		getFullPath(NOTIFICATIONS_URL),
-		buildQueryData({
-			pageLimit: DEFAULT_PER_PAGE,
-			pageOffset: (currentPage - 1) * DEFAULT_PER_PAGE,
-			search,
-			sortBy: column,
-			sortOrder: direction,
-			service: serviceFilter,
-		}),
-	];
-
 	const { mutateAsync: readMarkedNotification } = useMutateData({
 		onSuccess: (updatedNotifications: { data: NotificationType[] }) => {
 			queryClient.setQueryData(
-				notificationsQueryKey,
+				queryKey,
 				(oldData: { data: NotificationType[]; total: number }) => {
+					console.log(oldData);
 					return {
 						...oldData,
 						data: oldData.data.map((notification: NotificationType) => {
@@ -208,8 +196,8 @@ const NotificationsList = () => {
 		},
 	});
 
-	const handleMarkAsRead = async () => {
-		await readMarkedNotification({
+	const handleMarkAsRead = () =>
+		readMarkedNotification({
 			method: "PATCH",
 			endpoint: getFullPath(NOTIFICATIONS_URL),
 			body: selectedNotifications.length
@@ -217,10 +205,12 @@ const NotificationsList = () => {
 						ids: selectedNotifications.map((notification) => notification.id),
 					}
 				: {},
-		});
-		setSelectedNotifications([]);
-		setIsSelectedAll(false);
-	};
+		})
+			.then(() => {
+				setSelectedNotifications([]);
+				setIsSelectedAll(false);
+			})
+			.catch((e: Error) => console.log(e));
 
 	const debouncedRefetch = useCallback(
 		debounce(() => {
