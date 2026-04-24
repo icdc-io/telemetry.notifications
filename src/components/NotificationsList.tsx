@@ -175,7 +175,6 @@ const NotificationsList = () => {
 			queryClient.setQueryData(
 				queryKey,
 				(oldData: { data: NotificationType[]; total: number }) => {
-					console.log(oldData);
 					return {
 						...oldData,
 						data: oldData.data.map((notification: NotificationType) => {
