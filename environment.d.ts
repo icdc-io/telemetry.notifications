@@ -1,9 +1,9 @@
 declare global {
-  namespace NodeJS {
-    interface ProcessEnv {
-      // REACT_APP_VAR: string;
-    }
-  }
+	namespace NodeJS {
+		interface ProcessEnv {
+			// REACT_APP_VAR: string;
+		}
+	}
 }
 
 export type {};

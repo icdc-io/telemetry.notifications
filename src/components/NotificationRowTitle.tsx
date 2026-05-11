@@ -11,7 +11,7 @@ enum NotificationStatus {
 }
 
 const NotificationRowTitle = ({ notification }: NotificationRowTitleType) => {
-	const statusColor =
+	const _statusColor =
 		notification.severity === NotificationStatus.ADD
 			? "color--green"
 			: notification.severity === NotificationStatus.DEL

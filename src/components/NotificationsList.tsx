@@ -1,31 +1,8 @@
-import {
-	NOTIFICATIONS_URL,
-	getFullPath,
-	notificationUrl,
-} from "@/AppConstants";
-import {
-	DEFAULT_PER_PAGE,
-	NotificationSeverity,
-	type NotificationType,
-	type ServiceOptionType,
-	type ServiceType,
-	SortDirection,
-	notificationsListHeaders,
-} from "@/constants/initialData";
-import { getNotificationsList } from "@/queries/getNotificationsList";
-import { getServicesOptions } from "@/queries/getServicesOptions";
-import { buildQueryData } from "@/utilities/buildQueryData";
-import { debounce } from "@/utilities/debounce";
-import {
-	formatDateToDateRange,
-	formatDateToLocale,
-	getDifferentHours,
-} from "@/utilities/formatDate";
 import { useQueryClient } from "@tanstack/react-query";
-import { getAppId } from "container/Api";
 import { useMutateData } from "container/Api";
 import { Button } from "container/Button";
 import { Checkbox } from "container/Checkbox";
+import type { RootState } from "container/compiled-types/src/redux/store";
 import ErrorScreen from "container/ErrorScreen";
 import { Input } from "container/Input";
 import Loader from "container/Loader";
@@ -50,7 +27,6 @@ import {
 	TableRow,
 } from "container/Table";
 import { TitleWithCounter } from "container/TitleWithCounter";
-import type { RootState } from "container/compiled-types/src/redux/store";
 import {
 	CircleCheck,
 	CircleX,
@@ -63,13 +39,35 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import {
+	getFullPath,
+	NOTIFICATIONS_URL,
+	notificationUrl,
+} from "@/AppConstants";
+import {
+	DEFAULT_PER_PAGE,
+	NotificationSeverity,
+	type NotificationType,
+	notificationsListHeaders,
+	type ServiceOptionType,
+	type ServiceType,
+	SortDirection,
+} from "@/constants/initialData";
+import { getNotificationsList } from "@/queries/getNotificationsList";
+import { getServicesOptions } from "@/queries/getServicesOptions";
+import { buildQueryData } from "@/utilities/buildQueryData";
+import { debounce } from "@/utilities/debounce";
+import {
+	formatDateToDateRange,
+	formatDateToLocale,
+	getDifferentHours,
+} from "@/utilities/formatDate";
 
 const NotificationsList = () => {
 	const { t, i18n } = useTranslation();
 	const navigate = useNavigate();
 
 	const queryClient = useQueryClient();
-	const appId = getAppId(window.location.pathname);
 
 	const user = useAppSelector((state: RootState) => state.host.user);
 
@@ -95,6 +93,7 @@ const NotificationsList = () => {
 		refetch,
 		isFetching,
 		isError,
+		queryKey,
 	} = getNotificationsList(
 		buildQueryData({
 			pageLimit: DEFAULT_PER_PAGE,
@@ -171,23 +170,10 @@ const NotificationsList = () => {
 		setIsSelectedAll(false);
 	};
 
-	const notificationsQueryKey = [
-		appId,
-		getFullPath(NOTIFICATIONS_URL),
-		buildQueryData({
-			pageLimit: DEFAULT_PER_PAGE,
-			pageOffset: (currentPage - 1) * DEFAULT_PER_PAGE,
-			search,
-			sortBy: column,
-			sortOrder: direction,
-			service: serviceFilter,
-		}),
-	];
-
 	const { mutateAsync: readMarkedNotification } = useMutateData({
 		onSuccess: (updatedNotifications: { data: NotificationType[] }) => {
 			queryClient.setQueryData(
-				notificationsQueryKey,
+				queryKey,
 				(oldData: { data: NotificationType[]; total: number }) => {
 					return {
 						...oldData,
@@ -209,8 +195,8 @@ const NotificationsList = () => {
 		},
 	});
 
-	const handleMarkAsRead = async () => {
-		await readMarkedNotification({
+	const handleMarkAsRead = () =>
+		readMarkedNotification({
 			method: "PATCH",
 			endpoint: getFullPath(NOTIFICATIONS_URL),
 			body: selectedNotifications.length
@@ -218,12 +204,12 @@ const NotificationsList = () => {
 						ids: selectedNotifications.map((notification) => notification.id),
 					}
 				: {},
-		});
-		setSelectedNotifications([]);
-		setIsSelectedAll(false);
-	};
-
-	if (isError) return <ErrorScreen />;
+		})
+			.then(() => {
+				setSelectedNotifications([]);
+				setIsSelectedAll(false);
+			})
+			.catch((e: Error) => console.log(e));
 
 	const debouncedRefetch = useCallback(
 		debounce(() => {
@@ -257,6 +243,8 @@ const NotificationsList = () => {
 				: SortDirection.ASCENDING,
 		);
 	};
+
+	if (isError) return <ErrorScreen />;
 
 	const displayHeaders = notificationsListHeaders.map((header, key) =>
 		header.name === "checkbox" ? (
